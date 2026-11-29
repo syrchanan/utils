@@ -3,7 +3,7 @@
 set -euo pipefail
 
 TEMPLATE_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../gitignore" && pwd)"
-DEFAULTS=(python r julia node quarto)
+DEFAULTS=(python r julia node quarto homework)
 
 TO_STDOUT=0
 names=()
