@@ -27,6 +27,8 @@ The Ralph Loop enables iterative agent development with strict review, using dif
 
 `dotfiles/ai/AGENTS.md` is a working doc which contains my personal rules on agent behavior, code style, and collaboration.
 
+`dotfiles/ai/skills/` holds agent skills (some written here, some copied from elsewhere with attribution) that `install.sh --ai` links into Claude Code.
+
 ### Changelog
 
 `CHANGELOG.md` has a history of changes and updates.

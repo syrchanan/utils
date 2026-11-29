@@ -9,7 +9,7 @@ run install.sh to set things up; with no flags it installs `--bash` and `--ai`
 ```bash
 ./install.sh                # --bash and --ai
 ./install.sh --bash         # append loader.sh to ~/.bashrc
-./install.sh --ai           # link ai/AGENTS.md into Claude Code, Goose and Cursor
+./install.sh --ai           # link ai/AGENTS.md into Claude Code, Goose and Cursor, and ai/skills/ into Claude Code
 ./install.sh --tools        # sudo apt install everything in tools.txt (not part of the default)
 ./install.sh --dry-run      # print what would change, change nothing
 ./install.sh --uninstall    # undo --bash and --ai (combine with a step flag to undo just that)
@@ -62,3 +62,9 @@ entering a folder with a `.venv` (or any subfolder) activates it; leaving deacti
 ## agents
 
 `ai/AGENTS.md` is linked to `~/.claude/CLAUDE.md` and `~/.config/goose/.goosehints`. Cursor rule files need frontmatter, so `--ai` writes a generated copy to `~/.cursor/rules/global-agents.mdc`; rerun `--ai` after editing `AGENTS.md`. Cursor's support for that folder is inconsistent, so its Settings → Rules page remains the reliable global option.
+
+Each folder in `ai/skills/` (one with a `SKILL.md`) is linked whole to `~/.claude/skills/<name>`, so edits apply at once; to add a skill, drop its folder in and rerun `--ai`. `--uninstall` removes only links that point into this repo.
+
+| skill | what it does |
+| --- | --- |
+| `socratic-tutor` | strict Socratic tutoring ("teach me X"): diagnostic, a 0-5 skill map, one question at a time, spaced review, final assessment. Copied verbatim from [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/469868f4489cbdbe178c775a0af05bb6bef63689/socratic-tutor) at `469868f` (MIT, see its `LICENSE.md`) |
