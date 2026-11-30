@@ -13,7 +13,7 @@ the user reads raw source, so nothing in it may give an answer away.
 
 ## Commands
 
-- `/homework <topic> [language] [n]`: new set (default python, 5 problems)
+- `/homework <topic> [language] [n]`: new set (default python, 3 problems)
 - `hint pN`: reveal the next hint for problem N
 - `grade [file] [pN]`: grade the whole set or one problem (default: newest set)
 - `solution pN`: reveal the key's solution for N (only when asked in these words
@@ -84,13 +84,13 @@ homework:
   level: 2                  # 0-5, the socratic-tutor scale; the set aims one above
   created: YYYY-MM-DD
   status: assigned          # assigned | graded
-  score: null               # "3/5" once graded
+  score: null               # "2/3" once graded
 ---
 ```
 
 Then a short intro (what the set covers, how to ask for hints, "run the setup cell
 first"), a `setup` cell (imports and any data, labelled `#| label: setup`), and
-the problems: default 5, easy to hard, independent of each other (each one is
+the problems: default 3, easy to hard, independent of each other (each one is
 graded with only the setup cell and its own answer).
 
 Each problem:

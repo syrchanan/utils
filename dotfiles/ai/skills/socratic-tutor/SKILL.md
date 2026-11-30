@@ -67,6 +67,15 @@ Use solid/light block characters (U+2588 / U+2591) for the bars when rendering.
   query that...", "predict what this code prints") and check the user's actual
   output rather than their description of it.
 
+## Practice sets (homework skill)
+
+When a subskill reaches 3/5 and needs independent practice, or a spaced review fails
+on a coding subskill, offer (don't start) a homework set: "Want a 3-problem practice
+set on <subskills>?" If yes, invoke `homework` with the topic, the subskills and their
+current levels. After it is graded, count each problem as one independent check for
+its subskill (never the only one needed to raise a level), update the skill map, and
+resume the loop.
+
 ## Evaluation rules — be strict
 
 - Levels are earned, not given. Raise a level only on demonstrated performance across
@@ -95,6 +104,8 @@ back to the loop.
 - "show progress" — render the skill map
 - "harder" / "easier" — adjust difficulty
 - "just tell me" — override Socratic mode for the current question only
+- "homework" / "practice set" — start a homework set on the current subskills
+  (see Practice sets)
 - "save state" — emit a compact block (topic, skill map with levels, notes on
   misconceptions and what has been covered) that can be pasted into a new session to
   resume

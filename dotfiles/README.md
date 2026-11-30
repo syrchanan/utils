@@ -67,5 +67,5 @@ Each folder in `ai/skills/` (one with a `SKILL.md`) is linked whole to `~/.claud
 
 | skill | what it does |
 | --- | --- |
-| `socratic-tutor` | strict Socratic tutoring ("teach me X"): diagnostic, a 0-5 skill map, one question at a time, spaced review, final assessment. Copied verbatim from [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/469868f4489cbdbe178c775a0af05bb6bef63689/socratic-tutor) at `469868f` (MIT, see its `LICENSE.md`) |
-| `homework` | practice sets as Quarto notebooks (`/homework <topic> [python\|r\|julia\|ojs] [n]`) in `homework/<topic>/`, with a hidden answer key the agent grades against; ask for `hint pN`, `grade`, `solution pN`. Shared render settings go in `homework/_quarto.yml`, which is created once and then left alone; `gi` ignores the keys and rendered HTML |
+| `socratic-tutor` | strict Socratic tutoring ("teach me X"): diagnostic, a 0-5 skill map, one question at a time, spaced review, final assessment. Adapted from [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/469868f4489cbdbe178c775a0af05bb6bef63689/socratic-tutor) at `469868f`; offers `homework` practice sets (MIT, see its `LICENSE.md`) |
+| `homework` | practice sets as Quarto notebooks (`/homework <topic> [python\|r\|julia\|ojs] [n]`) in `homework/<topic>/`, with a hidden answer key the agent grades against; ask for `hint pN`, `grade`, `solution pN`. Shared render settings go in `homework/_quarto.yml`, which is created once and then left alone; `gi` ignores the keys and rendered HTML. MIT, see its `LICENSE.md` |
