@@ -38,6 +38,12 @@ Options (any command):
       --md          plain markdown, for pasting into docs, PRs or chat
       --tsv         tab-separated output for scripts: date, topic, time,
                     state (note/todo/done), text (newlines as \\n)
+  -o, --out file    write to file, not the screen (no colors, no pager); .md
+                    means --md and .tsv means --tsv unless one is given; won't
+                    replace an existing file without --force; '-' is stdout
+      --force       let -o replace an existing file
+  -c, --copy        copy to the clipboard (markdown unless --tsv or -o's
+                    extension says otherwise); combines with -o
   -h, --help        this help; 'notes <command> --help' for one command
 
 $NOTES_DATE_HELP
@@ -64,8 +70,10 @@ Examples:
   notes todo
   notes done invoice
   notes edit 'login redirect'
-  notes recap -n 7 --md > week.md
+  notes recap -n 7 -o week.md
   notes grep '#bug' --tsv | cut -f1,5
+  notes grep '#bug' -s -30 -o bugs.tsv
+  notes todo -c                   # open todos to the clipboard, as markdown
 EOF
 }
 
@@ -74,7 +82,7 @@ cmd_help() {
 		today) cat <<'EOF'
 notes today - today's notes from every topic
 
-Usage: notes [today] [-t topic] [--md|--tsv]
+Usage: notes [today] [-t topic] [--md|--tsv] [-o file] [-c]
 
 Default command. With -s/-u it behaves like 'show' for that range.
 
@@ -86,7 +94,7 @@ EOF
 		show) cat <<EOF
 notes show - notes for a day or a range
 
-Usage: notes show [when] [-s since] [-u until] [-t topic] [--md|--tsv]
+Usage: notes show [when] [-s since] [-u until] [-t topic] [--md|--tsv] [-o file] [-c]
 
 'when' is a day or range; or use -s/-u instead. No 'when' and no -s/-u
 shows every note.
@@ -104,7 +112,7 @@ EOF
 		grep) cat <<'EOF'
 notes grep - notes matching a pattern
 
-Usage: notes grep <pattern> [-s since] [-u until] [-t topic] [--md|--tsv]
+Usage: notes grep <pattern> [-s since] [-u until] [-t topic] [--md|--tsv] [-o file] [-c]
 
 The pattern is an extended regex (awk), matched against the whole note, so a
 hit on any line of a multi-line note shows all of it. Smart case: ignores case
@@ -120,7 +128,7 @@ EOF
 		topics) cat <<'EOF'
 notes topics - topic tree with note counts
 
-Usage: notes topics [-t topic] [-s since] [-u until] [--md|--tsv]
+Usage: notes topics [-t topic] [-s since] [-u until] [--md|--tsv] [-o file] [-c]
 
 One row per topic folder (any depth), indented under its parent, with the
 number of notes, number of days with notes and the last date. Counts are per
@@ -136,7 +144,7 @@ EOF
 		recap) cat <<'EOF'
 notes recap - the last N days
 
-Usage: notes recap [-n N] [-t topic] [--md|--tsv]
+Usage: notes recap [-n N] [-t topic] [--md|--tsv] [-o file] [-c]
 
 Notes from the last N calendar days including today (default 2: yesterday and
 today), with a note count on each day. Days without notes are skipped. Ends
@@ -146,13 +154,13 @@ Examples:
   notes recap                     # yesterday + today, e.g. for a standup
   notes recap -n 7                # the last week
   notes recap -n 14 -t work
-  notes recap -n 7 --md > week.md
+  notes recap -n 7 -o week.md
 EOF
 			;;
 		tags) cat <<'EOF'
 notes tags - #tags by use
 
-Usage: notes tags [-t topic] [-s since] [-u until] [--md|--tsv]
+Usage: notes tags [-t topic] [-s since] [-u until] [--md|--tsv] [-o file] [-c]
 
 Counts #tags (a '#' then a letter, e.g. #bug, #followup, #proj/api) across
 notes, most used first, with the last date each was used. Tags are compared
@@ -167,7 +175,7 @@ EOF
 		todo) cat <<'EOF'
 notes todo - open todos
 
-Usage: notes todo [-a] [-t topic] [-s since] [-u until] [--md|--tsv]
+Usage: notes todo [-a] [-t topic] [-s since] [-u until] [--md|--tsv] [-o file] [-c]
 
 Lists "- [ ]" entries (add them with 'note -x'), each with its age (today,
 3d, 2w, 4mo); ages of a week or more are highlighted. Mark one done with
@@ -252,7 +260,7 @@ EOF
 # --- parse args: command, positional args and options in any order ---
 root="$(notes_root)"
 root_opt=""
-cmd="" since="" until="" topic="" tsv=0 md=0 n="" all=0 help=0 line_ref=""
+cmd="" since="" until="" topic="" tsv=0 md=0 n="" all=0 help=0 line_ref="" out="" force=0 copy=0
 args=()
 need() { [ $# -ge 2 ] || notes_usage_error "$1 needs a value"; }
 while [ $# -gt 0 ]; do
@@ -268,6 +276,9 @@ while [ $# -gt 0 ]; do
 		--line) need "$@"; line_ref="$2"; shift ;;
 		--tsv) tsv=1 ;;
 		--md) md=1 ;;
+		-o | --out) need "$@"; out="$2"; shift ;;
+		--force) force=1 ;;
+		-c | --copy) copy=1 ;;
 		--) shift; args+=("$@"); break ;;
 		-[0-9]*) args+=("$1") ;; # date spec like -3 or -7..-1
 		-*) notes_usage_error "unknown option $1" ;;
@@ -309,6 +320,35 @@ case "$cmd" in
 	*) [ "$nargs" -eq 0 ] || notes_usage_error "$cmd takes no arguments (got '${args[0]}')" ;;
 esac
 case "$cmd" in done | undone | edit) ;; *) [ -z "$line_ref" ] || notes_usage_error "--line only works with done/undone/edit" ;; esac
+case "$cmd" in
+	done | undone | edit | where)
+		[ -z "$out" ] && [ "$copy" = 0 ] || notes_usage_error "-o and -c don't work with $cmd"
+		;;
+esac
+[ "$force" = 0 ] || [ -n "$out" ] || notes_usage_error "--force only works with -o"
+
+# -o/-c: pick the format, and fail before doing any work
+if [ "$md$tsv" = 00 ]; then
+	case "$out" in
+		*.md | *.markdown) md=1 ;;
+		*.tsv) tsv=1 ;;
+		'' | -) [ "$copy" = 0 ] || md=1 ;;
+	esac
+fi
+if [ -n "$out" ] && [ "$out" != - ]; then
+	[ ! -d "$out" ] || notes_die "$out is a folder; -o wants a file"
+	[ ! -e "$out" ] || [ "$force" = 1 ] || notes_die "$out exists; add --force to replace it"
+	[ -d "$(dirname -- "$out")" ] || notes_die "no such folder: $(dirname -- "$out")"
+fi
+clip=""
+if [ "$copy" = 1 ]; then
+	if command -v clip.exe >/dev/null 2>&1 && command -v iconv >/dev/null 2>&1; then clip=clip.exe
+	elif command -v pbcopy >/dev/null 2>&1; then clip=pbcopy
+	elif [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then clip=wl-copy
+	elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then clip=xclip
+	else notes_die "-c needs a clipboard tool: clip.exe (WSL), pbcopy, wl-copy or xclip"
+	fi
+fi
 
 if [ "$cmd" = where ]; then
 	case "$root_opt" in
@@ -404,7 +444,7 @@ esac
 loc=0
 case "$cmd" in done | undone | edit) loc=1 ;; esac
 color=0
-if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "$md" = 0 ]; then color=1; fi
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "$md" = 0 ] && [ -z "$out" ] && [ "$copy" = 0 ]; then color=1; fi
 today="$(date +%F)"
 
 # --- parse every day file into records: date \t topic \t time \t state \t text
@@ -751,6 +791,34 @@ render() {
 			;;
 	esac
 }
+
+# -o/-c: render once, then send it to each place asked for
+if [ -n "$out" ] || [ "$copy" = 1 ]; then
+	text="$(render)"
+	case "$cmd" in
+		tags) count="$(printf '%s\n' "$counted" | wc -l)" unit=tag ;;
+		topics) count="$(printf '%s\n' "$records" | cut -f2 | sort -u | wc -l)" unit=topic ;;
+		todo) count="$(printf '%s\n' "$records" | wc -l)" unit=todo ;;
+		*) count="$(printf '%s\n' "$records" | wc -l)" unit=note ;;
+	esac
+	[ "$count" = 1 ] || unit="${unit}s"
+	if [ "$out" = - ]; then
+		printf '%s\n' "$text"
+	elif [ -n "$out" ]; then
+		printf '%s\n' "$text" >"$out"
+		echo "notes: wrote $count $unit to $out" >&2
+	fi
+	if [ -n "$clip" ]; then
+		case "$clip" in
+			# clip.exe reads the console code page; UTF-16LE keeps non-ASCII intact
+			clip.exe) printf '%s\n' "$text" | iconv -f UTF-8 -t UTF-16LE | clip.exe ;;
+			xclip) printf '%s\n' "$text" | xclip -selection clipboard ;;
+			*) printf '%s\n' "$text" | "$clip" ;;
+		esac
+		echo "notes: copied $count $unit to the clipboard" >&2
+	fi
+	exit 0
+fi
 
 # page output taller than the terminal (less -F exits at once when it fits)
 pager=""

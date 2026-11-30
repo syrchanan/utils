@@ -1,0 +1,4 @@
+# homework skill (ai/skills/homework): hidden answer keys and rendered HTML.
+# _freeze/, *_files/ and .venv come from the quarto and python templates.
+homework/**/.*.key.*
+homework/**/*.html

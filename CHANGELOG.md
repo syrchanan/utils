@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file (via AI, min
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-29
+### Added
+- `dotfiles/install.sh`: `--ai` links each `dotfiles/ai/skills/<name>/` (one with a `SKILL.md`) into `~/.claude/skills/<name>`, which Claude Code, Goose and Cursor all read; `--uninstall` removes only links that point into the repo.
+- `dotfiles/ai/skills/socratic-tutor`: Jane Street's Socratic tutoring skill, adapted from [janestreet/agent_skills@469868f](https://github.com/janestreet/agent_skills/tree/469868f4489cbdbe178c775a0af05bb6bef63689/socratic-tutor) (MIT, license kept). Adds a Practice sets section and a `homework` command: the tutor offers a `homework` set when a subskill reaches 3/5 or a coding review fails, and counts each graded problem as one independent check.
+- `dotfiles/ai/skills/homework`: practice sets as Quarto notebooks (python by default; r, julia, ojs) with a hidden per-set answer key script. Hints are revealed only on request, so the source shows nothing early; grading runs each answer against the key's tests and writes feedback callouts without revealing solutions; 3 problems by default; MIT licensed (`LICENSE.md`). Render defaults (self-contained HTML, line numbers, no folding, freeze, echo) live in a `homework/_quarto.yml` that is created once.
+- `dotfiles/gitignore/homework.gitignore`: ignores homework keys and rendered HTML; part of `gi`'s defaults.
+- `dotfiles/bin/notes`: `-o/--out file` writes output to a file (no colors or pager; `.md`/`.tsv` pick the format unless `--md`/`--tsv` is given; an existing file needs `--force`; `-` is stdout). `-c/--copy` copies it to the clipboard (markdown by default) via `clip.exe`, `pbcopy`, `wl-copy` or `xclip`. Neither works with `done`/`undone`/`edit`/`where`.
+- `dotfiles/bash/libs/40_complete.sh`: completes `-o` (file names), `--force` and `-c`.
+
+### Changed
+- `dotfiles/bin/gi`: the default templates now include `homework`.
+- `dotfiles/README.md`, `README.md`: documented the above.
+
 ## [0.4.4] - 2026-11-23
 ### Added
 - `dotfiles/bin/notes`: `edit <pattern>` opens the one note matching pattern (any note or todo; same matching and `-t`/`-s`/`-u` filters as `done`) in the editor at its line; several matches are listed with `file:line` and nothing opens. `edit --line file:line` opens an exact spot.

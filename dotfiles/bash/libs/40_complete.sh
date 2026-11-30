@@ -62,6 +62,10 @@ _notes_complete() {
 			mapfile -t COMPREPLY < <(compgen -d -- "$cur")
 			return
 			;;
+		-o | --out)
+			mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+			return
+			;;
 		-s | -u | -D | -T | -n | --since | --until | --line) return ;;
 	esac
 
@@ -74,7 +78,7 @@ _notes_complete() {
 	fi
 
 	# notes: offer a command until one is on the line
-	opts="-s --since -u --until -t --topic -d --dir -g --global --md --tsv -h --help"
+	opts="-s --since -u --until -t --topic -d --dir -g --global --md --tsv -o --out --force -c --copy -h --help"
 	for ((i = 1; i < COMP_CWORD; i++)); do
 		w="${COMP_WORDS[i]}"
 		case " $_NOTES_COMMANDS " in
