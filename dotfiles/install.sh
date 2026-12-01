@@ -9,7 +9,7 @@ usage() {
 	cat <<EOF
 Usage: install.sh [--bash] [--ai] [--tools] [--all] [--uninstall] [--dry-run] [-h]
   --bash       add loader to ~/.bashrc
-  --ai         link ai/AGENTS.md into each agent's global config (Claude Code, Goose, Cursor)
+  --ai         link ai/AGENTS.md into each agent's global config (Claude Code, Goose, Cursor, Copilot)
                and each ai/skills/<name>/ into ~/.claude/skills/ (read by all three)
   --tools      apt install the tools in tools.txt (needs sudo; not part of --all)
   --all        --bash and --ai (default when no step flags given)
@@ -119,6 +119,8 @@ AGENTS_SRC="$REPO_DIR/ai/AGENTS.md"
 AI_LINKS=(
 	"$HOME/.claude/CLAUDE.md"
 	"$HOME/.config/goose/.goosehints"
+	# Copilot reads this via COPILOT_CUSTOM_INSTRUCTIONS_DIRS (set in ai.sh)
+	"$HOME/.config/agents/AGENTS.md"
 )
 # Cursor rule files need frontmatter, so this one is a generated copy, not a link
 CURSOR_RULE="$HOME/.cursor/rules/global-agents.mdc"
